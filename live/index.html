@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a2638">
+<meta name="robots" content="noindex">
+<title>Live Rummy Scores · Rummy ScoreBoard</title>
+<meta property="og:title" content="Live Rummy Scores">
+<meta property="og:description" content="Watch this Rummy game's scores live. Tap to open.">
+<style>
+  :root {
+    --bg: #1a2638; --card: #2e5285; --dark: #1f3359; --header: #3366b3;
+    --settings: #e64059; --text: #ffffff; --muted: rgba(255,255,255,.65);
+    --gold: #ffc733; --red: #ff4d4d; --line: rgba(255,255,255,.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; }
+  .top { background: var(--header); border-radius: 12px 12px 0 0; padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px;
+    color: #fff; background: var(--red); border-radius: 999px; padding: 3px 10px; letter-spacing: .5px; }
+  .live .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+  .ended-badge { background: #555; }
+  .ended-badge .dot { animation: none; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .name { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .settings { background: var(--settings); border-radius: 0 0 12px 12px; padding: 10px 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-weight: 700; font-size: 14px; }
+  .settings .right { text-align: right; }
+  .settings .round { grid-column: 1 / -1; text-align: center; border-top: 1px solid rgba(255,255,255,.3);
+    padding-top: 6px; margin-top: 4px; }
+  .grid-wrap { margin-top: 12px; border-radius: 12px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: max-content; table-layout: fixed; }
+  th, td { height: 44px; text-align: center; font-size: 14px; padding: 0 8px; min-width: 64px;
+    border-right: 1px solid var(--line); }
+  th:last-child, td:last-child { border-right: 0; }
+  thead th, tfoot td { background: var(--dark); font-weight: 700; }
+  tbody td { background: var(--card); font-weight: 500; }
+  td.dash { color: var(--muted); }
+  td.r { color: var(--gold); }
+  td.red { color: var(--red); } td.yellow { color: var(--gold); }
+  .banner { margin-top: 14px; background: var(--card); border-radius: 12px; padding: 18px; text-align: center; }
+  .banner h2 { margin: 0 0 6px; color: var(--gold); font-size: 24px; }
+  .banner p { margin: 0; font-size: 17px; }
+  .msg { text-align: center; padding: 60px 10px 30px; }
+  .msg h1 { font-size: 22px; margin: 0 0 8px; }
+  .msg p { color: var(--muted); margin: 0; }
+  .note { color: var(--muted); font-size: 13px; text-align: center; margin-top: 12px; }
+  .get { margin-top: 28px; text-align: center; background: rgba(255,255,255,.06); border-radius: 14px; padding: 18px; }
+  .get p { margin: 0 0 12px; font-weight: 600; }
+  .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; text-decoration: none; color: #000; background: var(--gold);
+    font-weight: 700; padding: 11px 16px; border-radius: 12px; font-size: 15px; }
+  .btn.alt { background: #fff; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loading" class="msg"><h1>Loading live scores…</h1><p>Please wait a moment.</p></div>
+
+  <div id="gone" class="msg hidden">
+    <h1>This live game has ended</h1>
+    <p id="goneText">The game is over, or the person sharing stopped the live link.</p>
+  </div>
+
+  <div id="board" class="hidden">
+    <div class="top">
+      <span id="badge" class="live"><span class="dot"></span><span id="badgeText">LIVE</span></span>
+      <span id="gameName" class="name"></span>
+    </div>
+    <div class="settings">
+      <div id="sTarget"></div><div id="sOpen" class="right"></div>
+      <div id="sMiddle"></div><div id="sFull" class="right"></div>
+      <div id="sRound" class="round"></div>
+    </div>
+    <div class="grid-wrap">
+      <table>
+        <thead><tr id="headRow"></tr></thead>
+        <tbody id="body"></tbody>
+        <tfoot><tr id="totalRow"></tr></tfoot>
+      </table>
+    </div>
+    <div id="winner" class="banner hidden"><h2>GAME OVER</h2><p id="winnerText"></p></div>
+    <p id="note" class="note">Scores update automatically. * = picks the card this round. R = round winner.</p>
+  </div>
+
+  <div class="get">
+    <p>Keep your own Rummy scores like this</p>
+    <div class="btns">
+      <a class="btn" href="https://apps.apple.com/app/id6756485918">Download for iPhone</a>
+      <a class="btn alt" href="https://play.google.com/store/apps/details?id=com.app.rummyscoreboard">Get it on Android</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyClJUq_M59NBZ9df_2nPy2RevyFnDocaFA",
+    authDomain: "rummy-scoreboard-a4ce1.firebaseapp.com",
+    projectId: "rummy-scoreboard-a4ce1",
+    storageBucket: "rummy-scoreboard-a4ce1.firebasestorage.app",
+    messagingSenderId: "249326327769",
+    appId: "1:249326327769:web:54385685ac4eb4409fabc8"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => $(id).classList.remove("hidden");
+  const hide = (id) => $(id).classList.add("hidden");
+  let last = null;
+
+  function showGone(text) {
+    hide("loading"); hide("board"); show("gone");
+    if (text) $("goneText").textContent = text;
+    document.title = "Live game ended · Rummy ScoreBoard";
+  }
+
+  function cell(tag, text, cls) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+
+  function isExpired(d) {
+    return d.expireAt && typeof d.expireAt.toMillis === "function" && d.expireAt.toMillis() < Date.now();
+  }
+
+  function render(d) {
+    const ended = d.status === "ended";
+    if (!ended && isExpired(d)) { showGone("This live link expired because the game wasn't updated for a while."); return; }
+
+    hide("loading"); hide("gone"); show("board");
+    $("gameName").textContent = d.gameName || "Rummy Game";
+    $("sTarget").textContent = "Game Score: " + d.target;
+    $("sOpen").textContent = "Open Drop: " + d.openDrop;
+    $("sMiddle").textContent = "Middle Drop: " + d.middleDrop;
+    $("sFull").textContent = "Full Count: " + d.fullCount;
+    $("sRound").textContent = "Round count: " + d.round;
+
+    $("badge").className = ended ? "live ended-badge" : "live";
+    $("badgeText").textContent = ended ? "FINAL" : "LIVE";
+
+    const players = Array.isArray(d.players) ? d.players : [];
+    const head = $("headRow"); head.replaceChildren();
+    const total = $("totalRow"); total.replaceChildren();
+    const body = $("body"); body.replaceChildren();
+
+    players.forEach(p => {
+      head.appendChild(cell("th", (p.picker ? "*" : "") + p.name));
+      total.appendChild(cell("td", p.out ? "Out" : String(p.total), p.out ? "red" : (p.color === "white" ? "" : p.color)));
+    });
+    const rounds = d.round || 0;
+    for (let r = 0; r < rounds; r++) {
+      const tr = document.createElement("tr");
+      players.forEach(p => {
+        const v = (p.cells && p.cells[r] !== undefined) ? p.cells[r] : "-";
+        tr.appendChild(cell("td", v, v === "-" ? "dash" : (v === "R" ? "r" : "")));
+      });
+      body.appendChild(tr);
+    }
+
+    if (ended) {
+      show("winner");
+      $("winnerText").textContent = d.winner ? "Winner: " + d.winner : "";
+      $("note").textContent = "This game is over. Thanks for watching!";
+      document.title = "Final scores · " + (d.gameName || "Rummy Game");
+    } else {
+      hide("winner");
+      $("note").textContent = "Scores update automatically. * = picks the card this round. R = round winner.";
+      document.title = "LIVE · " + (d.gameName || "Rummy Game");
+    }
+  }
+
+  const code = (new URLSearchParams(location.search).get("g") || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,12}$/.test(code)) {
+    showGone("This link doesn't look right. Ask the person sharing to send it again.");
+  } else {
+    const db = getFirestore(initializeApp(firebaseConfig));
+    onSnapshot(doc(db, "liveGames", code), (snap) => {
+      if (!snap.exists()) {
+        if (last && last.status === "ended") {
+          // Game finished and was cleaned up: keep the final scores on screen
+          $("note").textContent = "This game is over and the live link has ended.";
+        } else {
+          showGone();
+        }
+        return;
+      }
+      last = snap.data();
+      render(last);
+    }, () => showGone("Couldn't load this live game. Check your internet connection and refresh."));
+
+    // Re-check expiry every minute (for abandoned games)
+    setInterval(() => { if (last && last.status !== "ended" && isExpired(last)) render(last); }, 60000);
+  }
+</script>
+</body>
+</html>
